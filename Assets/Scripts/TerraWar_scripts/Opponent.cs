@@ -74,6 +74,31 @@ public class Opponent : MonoBehaviour
 
         });
     }
+    public void initDeckTwo()
+    {
+        clearDeck();
+        curDeck.AddRange(new Card[]
+        {
+            lib.getUnitByName("River Otter"),
+            lib.getUnitByName("River Otter"),
+            lib.getUnitByName("River Otter"),
+            lib.getUnitByName("River Otter"),
+            lib.getUnitByName("Ancient Tree"),
+            lib.getUnitByName("Thorn Guardian"),
+            lib.getUnitByName("Thorn Guardian"),
+            lib.getUnitByName("Thorn Guardian"),
+            lib.getTerrainByName("Blooming Field"),
+            lib.getTerrainByName("Blooming Field"),
+            lib.getTerrainByName("Blooming Field"),
+            lib.getTerrainByName("Blooming Field"),
+            lib.getTerrainByName("Verdant Meadow"),
+            lib.getTerrainByName("Verdant Meadow"),
+            lib.getTerrainByName("Verdant Meadow"),
+            lib.getTerrainByName("Verdant Meadow"),
+            lib.getTerrainByName("Verdant Meadow"),
+            lib.getTerrainByName("Verdant Meadow"),
+        });
+    }
     public void clearDeck()
     {
         curDeck = new List<Card>();
@@ -85,6 +110,7 @@ public class Opponent : MonoBehaviour
             
         });
     }
+
     public void prepForBattle(int num)
     {
         if(num == 1){initDeckOne();}
@@ -150,7 +176,7 @@ public class Opponent : MonoBehaviour
     //The opponent gains one Aether for each terrain it controls before its turn.
     public void MyTurnStart()
     {
-        if(Health <= 1)
+        if(Health <= 0)
         {
             manager.playerWon();
             clearDeck();

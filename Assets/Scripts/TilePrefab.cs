@@ -302,6 +302,20 @@ public class TilePrefab : MonoBehaviour
         }
     }
 
+    public void ClearTerrainSprite()
+    {
+        SpriteRenderer terrainSpriteRenderer = sprite != null
+            ? sprite.GetComponent<SpriteRenderer>()
+            : null;
+        if (terrainSpriteRenderer == null)
+        {
+            Debug.LogError("TilePrefab requires a SpriteRenderer on its sprite object.", this);
+            return;
+        }
+
+        terrainSpriteRenderer.sprite = null;
+    }
+
     private SpriteRenderer GetUnitSpriteRenderer(Unit unit)
     {
         if (unit == null)

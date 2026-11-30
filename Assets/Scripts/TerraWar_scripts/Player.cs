@@ -25,8 +25,7 @@ public class Player : MonoBehaviour
         // Optional if you want the player object to survive scene loads
         DontDestroyOnLoad(gameObject);
     }
-    public string playerName; //prompt user for this at the beginning of the game
-    public List<Card> allCards = new List<Card>(); //collection (deck and outside)
+    public string playerName; //prompt user for this at the beginning of the game ig
     public List<Card> cardCollection = new List<Card>(); //all cards minus deck
     public List<Card> curDeck = new List<Card>(); //deck
     public double Health = 50; //dead if below zero
@@ -34,6 +33,8 @@ public class Player : MonoBehaviour
     public int collectionLevel = 1;
     private CardLibrary lib = CardLibrary.getInstance();
     public cardPrefab currentlyDragging = null;
+    public GameObject losePanel;
+    private bool triggeredLose = false;
 
     //for battle
     public List<Card> curhand = new List<Card>();
@@ -44,6 +45,11 @@ public class Player : MonoBehaviour
         createStartingDeck();
         createStartingCollection();
         initBattleDeck();
+    }
+    void Update()
+    {
+        if(Aether > 10){Aether = 10;}
+        if(Health<=0 && !triggeredLose){losePanel.SetActive(true); triggeredLose = true;}
     }
     public Card drawCard()
     {
@@ -79,6 +85,12 @@ public class Player : MonoBehaviour
             addToCollection(lib.getUnitByName("Mystic Elf"), 3);
             addToCollection(lib.getUnitByName("Blazehorn Charger"), 3);
             addToCollection(lib.getUnitByName("Desert"), 1);
+            addToCollection(lib.getTerrainByName("Ocean"),2);
+            addToCollection(lib.getUnitByName("Colossal Whale"),1);
+        }
+        if(collectionLevel == 2)
+        {
+            
         }
     }
 
@@ -140,11 +152,6 @@ public class Player : MonoBehaviour
             return;
         }
         //extra effects specific to a card go here from the lib
-    }
-
-    public void placeTerrain(int x, int y, int size, Terrain terrain)
-    {
-        
     }
     public List<Card> giveUsableCardsFromHand()
     {

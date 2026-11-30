@@ -192,19 +192,63 @@ public class BattlefieldManager : MonoBehaviour
 
     public void setUpBattlefield(int i)
     {
-        DeselectSelectedUnit();
-        initTiles();
+        ResetBattlefield();
         gameObject.SetActive(true);
+        player.initBattleDeck();
         if(i == 1)
         {
             Player.GetInstance().DrawHand();
             updateHand();
             setAetherCount(0);
         }
+        if(i == 2)
+        {
+            Player.GetInstance().DrawHand();
+            updateHand();
+            setAetherCount(0);
+            opponent.initDeckTwo();
+            opponent.Health = 25;
+        }
         currentPhase = gamePhase.YOUR_TURN; // player goes first
         TerrainThisTurn = false;
         ResetUnitTurnState();
     }
+
+    private void ResetBattlefield()
+    {
+        DeselectSelectedUnit();
+        ClearPendingSelection();
+        ClearTemporaryTacticEffects();
+
+        for (int x = 1; x <= BoardSize; x++)
+        {
+            for (int y = 1; y <= BoardSize; y++)
+            {
+                Tile tile = battleField[x, y];
+                TilePrefab tileView = tileViews[x, y];
+                if (tileView != null)
+                {
+                    if (tile != null && tile.unitHere != null)
+                    {
+                        tileView.ClearUnitSprite(tile.unitHere);
+                    }
+
+                    if (tile != null && tile.unitFlyingHere != null)
+                    {
+                        tileView.ClearUnitSprite(tile.unitFlyingHere);
+                    }
+
+                    if (tile != null && tile.curTerrain != null)
+                    {
+                        tileView.ClearTerrainSprite();
+                    }
+                }
+            }
+        }
+
+        initTiles();
+    }
+
     public void startPlayerTurn()
     {
         ClearTemporaryTacticEffects();
@@ -357,7 +401,13 @@ public class BattlefieldManager : MonoBehaviour
             tile.groundUnitMovedThisTurn = false;
             tile.groundUnitAttackedThisTurn = false;
         }
-
+        //resolve the draw ability here
+        //i wonder if this happens before the next hand update
+        if(unit.ability == Ability.DRAW){
+            player.curhand.Add(player.drawCard());
+            updateHand();
+        }
+        
         ResolveTerrainEffectsOnBattlefield();
     }
     public void removeUnitsAt(int x, int y)

@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using JetBrains.Annotations;
+using Unity.VisualScripting;
 public class CardLibrary
 {
     private static CardLibrary instance;
@@ -34,6 +35,7 @@ public class CardLibrary
         RANGE1,
         RANGE2,
         BURN, //defaults to 1
+        DRAW, //also defaults to 1
         NONE
     }
     public enum PassCondition
@@ -50,10 +52,8 @@ public class CardLibrary
     
     public static void initializeLibrary()
     {        
-        //there may be a problem with AddRange
         //  size defaults to 1, abilites to .NONE
         //name, size, defense, attack, cost, type, abilities (if any)
-        //I will likely end up increasing cost during playtesting and tuning before anything else
         Units.AddRange(new Unit[]
         {
             new Unit("Ember Drake", 1, 2, 1, Element.FIRE, Ability.FLYING),
@@ -76,8 +76,17 @@ public class CardLibrary
             new Unit("Flame Warrior",1,2,2,3,Element.FIRE),
             new Unit("Lightning Artist",1,2,2,2,Element.LIGHTNING, Ability.RANGE1), //remove r1?
             new Unit("Echoed Wyvern", 0, 2, 3, 3, Element.COSMIC, Ability.INVISIBLE),
-            new Unit("Mystic Elf",3,1,3,Element.NATURE)
-            
+            new Unit("Mystic Elf",3,1,3,Element.NATURE, Ability.DRAW),
+            new Unit("Stormcrow",1,1,2,Element.WIND, Ability.FLYING),
+            new Unit("River Otter",2,1,3,Element.NATURE,Ability.SWIM),
+            new Unit("Ancient Tree",6,0,4,Element.NATURE), //very annoying lane-blocker
+            new Unit("Coral Wall",4,0,5,Element.WATER, Ability.SWIM), //need something to defend yourself
+            new Unit("Static Wisp",1,1,1,Element.LIGHTNING),
+            new Unit("Thorn Guardian",3,2,5,Element.NATURE),
+            new Unit("Vine Hydra",4,5,9,Element.NATURE),
+            new Unit("Dust Devil",1,3,3,Element.WIND),
+            new Unit("Wind Knight",2,2,4,Element.WIND),
+            new Unit("Colossal Whale",5,6,12,Element.WATER, Ability.SWIMONLY),
         });
         Terrains.AddRange(new Terrain[]
         {
@@ -95,6 +104,8 @@ public class CardLibrary
             new Terrain("Desert", 2, Element.FIRE, "Fire Units here gain +1 Attack", 0),
             new Terrain("Thunderfalls",1, Element.LIGHTNING, "Lightning Units here (with RANGE0) gain RANGE1 and +1 Attack",0),
             new Terrain("Frozen Lake",1, Element.WATER, "Non-water Units here get -1 Defense",1, Element.WATER),
+            new Terrain("Blooming Field",1,Element.NATURE, "When a Unit enters here, its owner gains 1 Aether", 0),
+            new Terrain("Floating Isle",1,Element.WIND, "Wind Units here gain +1 Defense", 0, PassCondition.FLYING)
         });
         Tactics.AddRange(new Tactic[]
         {
@@ -107,7 +118,7 @@ public class CardLibrary
             new Tactic("High Tide", 2, new string[]{"Gain 4 Aether"}),
             new Tactic("Water Blast",4,new string[]{"Selected Unit takes 3 damage."}),
             new Tactic("Knowledge Vial",5,new string[]{"Draw three cards."}),
-            new Tactic("Burning Flare", 4, new string[]{"Opponent takes 4 damage."})
+            new Tactic("Burning Flare", 4, new string[]{"Opponent takes 2 damage."}),
         });
     }
 

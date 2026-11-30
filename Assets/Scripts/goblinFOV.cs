@@ -4,10 +4,11 @@ public class goblinFOV : MonoBehaviour
 {
     [SerializeField] private GameObject player;
     private BattlefieldManager manager;
+    public int goblinNum;
     [SerializeField] private GameObject goblin;
     [SerializeField] private NarrativeText narrativeText;
     [SerializeField] private float x = 5f;
-    private string narrative = "Goblin: 'What are you doing on my turf?'";
+    public string narrative = "Goblin: 'What are you doing on my turf?'";
 
     private bool hasTriggered;
 
@@ -42,8 +43,10 @@ public class goblinFOV : MonoBehaviour
             {
                 manager = BattlefieldManager.getInstance();
             }
-            manager.setUpBattlefield(1);
 
+            //get the goblinNum from action script linked in the object
+            manager.setUpBattlefield(goblinNum);
+            Destroy(gameObject);
         }
     }
 }
