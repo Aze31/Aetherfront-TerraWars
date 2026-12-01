@@ -105,7 +105,7 @@ public class Player : MonoBehaviour
     {
         for(int i = 0; i < copies; i++){cardCollection.Add(card);}
     }
-    public void initBattleDeck(){battleDeck = curDeck;}
+    public void initBattleDeck(){battleDeck = new List<Card>(curDeck);}
     public void loseHealth(int h){Health -= h;}
     public bool payAether(int a){
         if(Aether >= a)
