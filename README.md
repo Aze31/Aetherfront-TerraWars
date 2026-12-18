@@ -29,6 +29,8 @@ During your attack step, if you control a unit with a straight, vertical path to
 ## Extra useful stuff
 You can, at any time, click on a tile with an enemy unit on it and a box will show up telling you its current stats and relevant abilities. Remember that terrains may have abilites that modify certain stats of Units.
 
+If you want easy access to all card stats and see what all abilities are, then go to this repo's CardLibrary.cs, located in Assets/Scripts/TerraWar_scripts/CardLibrary.cs
+
 
 ### for alpha testing
 there are a couple of selection bugs that do appear when attempting to target tiles with both a ground unit and a flying unit on it.

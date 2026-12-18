@@ -74,19 +74,20 @@ public class CardLibrary
             new Unit("Airborne Guardian", 1,1,3,2,Element.WIND, Ability.FLYING),
             new Unit("Molten Golem", 4,4,8,Element.FIRE, Ability.NONE),
             new Unit("Flame Warrior",1,2,2,3,Element.FIRE),
-            new Unit("Lightning Artist",1,2,2,2,Element.LIGHTNING, Ability.RANGE1), //remove r1?
+            new Unit("Lightning Artist",1,2,2,2,Element.LIGHTNING, Ability.RANGE1),
             new Unit("Echoed Wyvern", 0, 2, 3, 3, Element.COSMIC, Ability.INVISIBLE),
             new Unit("Mystic Elf",3,1,3,Element.NATURE, Ability.DRAW),
             new Unit("Stormcrow",1,1,2,Element.WIND, Ability.FLYING),
             new Unit("River Otter",2,1,3,Element.NATURE,Ability.SWIM),
-            new Unit("Ancient Tree",6,0,4,Element.NATURE), //very annoying lane-blocker
-            new Unit("Coral Wall",4,0,5,Element.WATER, Ability.SWIM), //need something to defend yourself
+            new Unit("Ancient Tree",6,0,4,Element.NATURE), 
+            new Unit("Coral Wall",4,0,5,Element.WATER, Ability.SWIM),
             new Unit("Static Wisp",1,1,1,Element.LIGHTNING),
             new Unit("Thorn Guardian",3,2,5,Element.NATURE),
             new Unit("Vine Hydra",4,5,9,Element.NATURE),
             new Unit("Dust Devil",1,3,3,Element.WIND),
             new Unit("Wind Knight",2,2,4,Element.WIND),
-            new Unit("Colossal Whale",5,6,12,Element.WATER, Ability.SWIMONLY),
+            new Unit("Colossal Whale",5,6,10,Element.WATER, Ability.SWIMONLY),
+
         });
         Terrains.AddRange(new Terrain[]
         {
@@ -98,14 +99,15 @@ public class CardLibrary
             new Terrain("Beach", 1, Element.WATER, "", 0),
             new Terrain("Verdant Meadow", 1, Element.NATURE, "", 0),
             new Terrain("Marsh", 1, Element.WATER, "", 0, PassCondition.CANSWIM),
-            new Terrain("Grave Ruins", 1, Element.RUIN, "Ruin Units you control take up no space here.", 0),
+            new Terrain("Grave Ruins", 1, Element.RUIN, "Ruin Units you control take up no space here.", 1),
             new Terrain("Thunderbroken Plain", 2, Element.LIGHTNING, "Lightning and Water Units here gain Swim.",1, PassCondition.SWIM),
             new Terrain("Ancient Temple", 1, Element.RUIN, "Ruin and Nature Units next to this gain +1 Defense.", 0, Element.NATURE),
             new Terrain("Desert", 2, Element.FIRE, "Fire Units here gain +1 Attack", 0),
             new Terrain("Thunderfalls",1, Element.LIGHTNING, "Lightning Units here (with RANGE0) gain RANGE1 and +1 Attack",0),
             new Terrain("Frozen Lake",1, Element.WATER, "Non-water Units here get -1 Defense",1, Element.WATER),
             new Terrain("Blooming Field",1,Element.NATURE, "When a Unit enters here, its owner gains 1 Aether", 0),
-            new Terrain("Floating Isle",1,Element.WIND, "Wind Units here gain +1 Defense", 0, PassCondition.FLYING)
+            new Terrain("Floating Isle",1,Element.WIND, "Wind Units here gain +1 Defense", 0, PassCondition.FLYING),
+
         });
         Tactics.AddRange(new Tactic[]
         {
@@ -119,6 +121,7 @@ public class CardLibrary
             new Tactic("Water Blast",4,new string[]{"Selected Unit takes 3 damage."}),
             new Tactic("Knowledge Vial",5,new string[]{"Draw three cards."}),
             new Tactic("Burning Flare", 4, new string[]{"Opponent takes 2 damage."}),
+            new Tactic("Tsunami",7,new string[]{"Selected Unit deals 7 damage to all units next to it that cannot Swim."}), //remember this includes SWIM and SWIMONLY
         });
     }
 

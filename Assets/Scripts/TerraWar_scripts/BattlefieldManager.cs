@@ -161,6 +161,7 @@ public class BattlefieldManager : MonoBehaviour
     private bool leftArrowHeld;
     private bool rightArrowHeld;
     private Opponent opponent;
+    private int activeOpponentNumber;
     [SerializeField]
     private Transform HandScrollView;
     [SerializeField]
@@ -194,6 +195,11 @@ public class BattlefieldManager : MonoBehaviour
     {
         ResetBattlefield();
         gameObject.SetActive(true);
+        activeOpponentNumber = i;
+        if (opponent != null)
+        {
+            opponent.ResetBattleState();
+        }
         player.initBattleDeck();
         if(i == 1)
         {
@@ -212,6 +218,11 @@ public class BattlefieldManager : MonoBehaviour
         currentPhase = gamePhase.YOUR_TURN; // player goes first
         TerrainThisTurn = false;
         ResetUnitTurnState();
+    }
+
+    public int GetActiveOpponentNumber()
+    {
+        return activeOpponentNumber;
     }
 
     private void ResetBattlefield()
@@ -304,10 +315,20 @@ public class BattlefieldManager : MonoBehaviour
 
         AetherDisplay.text = player.Aether.ToString();
     }
-    public void playerWon()
+    public void playerWon(int opponentNumber)
     {
         gameObject.SetActive(false);
         currentPhase = gamePhase.OUT_OF_GAME;
+
+        MP_Manager mpManager = MP_Manager.GetInstance();
+        if (mpManager != null)
+        {
+            mpManager.RecordOpponentDefeat(opponentNumber);
+        }
+        else
+        {
+            Debug.LogWarning("Opponent defeat could not be recorded because no MP_Manager exists.", this);
+        }
 
         narrativeText.startTypingText("You have defeated the goblin! Well done! (by the way, try checking your collection)");
         //find a way to check the Wizard sprite and restore his pose

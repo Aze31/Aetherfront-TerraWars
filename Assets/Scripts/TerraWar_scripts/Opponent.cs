@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Unity.Burst.Intrinsics;
 using UnityEngine;
 using static CardLibrary;
 using Math = System.Math;
@@ -16,6 +17,13 @@ public class Opponent : MonoBehaviour
     private BattlefieldManager manager;
     private Dictionary<string, Sprite> spritesByName;
     public bool started = false;
+    private bool battleResolved;
+
+    public void ResetBattleState()
+    {
+        battleResolved = false;
+        started = false;
+    }
 
     public void loseHealth(int amount)
     {
@@ -71,12 +79,15 @@ public class Opponent : MonoBehaviour
             lib.getUnitByName("Flame Warrior"),
             lib.getUnitByName("Flame Warrior"),
             lib.getUnitByName("Flame Warrior"),
+            lib.getUnitByName("")
 
         });
     }
     public void initDeckTwo()
     {
         clearDeck();
+         curHand.Clear();
+         curHand.AddRange(new Card[]{drawCard(), drawCard(),drawCard(),drawCard()});
         curDeck.AddRange(new Card[]
         {
             lib.getUnitByName("River Otter"),
@@ -97,6 +108,9 @@ public class Opponent : MonoBehaviour
             lib.getTerrainByName("Verdant Meadow"),
             lib.getTerrainByName("Verdant Meadow"),
             lib.getTerrainByName("Verdant Meadow"),
+            lib.getUnitByName("Mystic Elf"),
+            lib.getUnitByName("Mystic Elf"),
+            lib.getTerrainByName("Blooming Field")
         });
     }
     public void clearDeck()
@@ -107,13 +121,33 @@ public class Opponent : MonoBehaviour
     {
         curDeck.AddRange(new Card[]
         {
-            
+            lib.getUnitByName("Grave-Burrow Lurker"),
+            lib.getUnitByName("Grave-Burrow Lurker"),
+            lib.getUnitByName("Grave-Burrow Lurker"),
+            lib.getUnitByName("Grave-Burrow Lurker"),
+            lib.getUnitByName("Catacomb Stalker"),
+            lib.getUnitByName("Catacomb Stalker"),
+            lib.getUnitByName("Catacomb Stalker"),
+            lib.getTerrainByName("Grave Ruins"),
+            lib.getTerrainByName("Grave Ruins"),
+            lib.getTerrainByName("Grave Ruins"),
+            lib.getTerrainByName("Grave Ruins"),
+            lib.getTerrainByName("Ancient Temple"),
+            lib.getTerrainByName("Ancient Temple"),
+            lib.getTerrainByName("Ancient Temple"),
         });
     }
 
     public void prepForBattle(int num)
     {
-        if(num == 1){initDeckOne();}
+        if (num == 1)
+        {
+            initDeckOne();
+        }
+        else if (num == 2)
+        {
+            initDeckTwo();
+        }
     }
 
 
@@ -176,9 +210,10 @@ public class Opponent : MonoBehaviour
     //The opponent gains one Aether for each terrain it controls before its turn.
     public void MyTurnStart()
     {
-        if(Health <= 0)
+        if (Health <= 0 && !battleResolved)
         {
-            manager.playerWon();
+            battleResolved = true;
+            manager.playerWon(GetOpponentNumber());
             clearDeck();
             Player.GetInstance().rewardCollection();
         }
@@ -233,15 +268,65 @@ public class Opponent : MonoBehaviour
             yield return new WaitForSeconds(timeInterval);
         }
 
-        foreach (UnitStartPosition unitStart in GetOpponentUnitsFrontToBack())
+        if (IsSecondOpponent())
         {
-            if (TryMoveUnitTowardPlayer(unitStart) && timeInterval > 0f)
+            foreach (UnitStartPosition unitStart in GetOpponentUnitsFrontToBack())
             {
-                yield return new WaitForSeconds(timeInterval);
+                if (TryMoveSecondOpponentUnit(unitStart) && timeInterval > 0f)
+                {
+                    yield return new WaitForSeconds(timeInterval);
+                }
+            }
+        }
+        else
+        {
+            foreach (UnitStartPosition unitStart in GetOpponentUnitsFrontToBack())
+            {
+                if (TryMoveUnitTowardPlayer(unitStart) && timeInterval > 0f)
+                {
+                    yield return new WaitForSeconds(timeInterval);
+                }
             }
         }
 
         GoToMain();
+    }
+
+    private int GetOpponentNumber()
+    {
+        if (manager == null)
+        {
+            manager = BattlefieldManager.getInstance();
+        }
+
+        return manager != null ? manager.GetActiveOpponentNumber() : 0;
+    }
+
+    private bool IsSecondOpponent()
+    {
+        Player player = Player.GetInstance();
+        return player != null && player.collectionLevel == 2;
+    }
+
+    private bool TryMoveSecondOpponentUnit(UnitStartPosition unitStart)
+    {
+        if (TryMoveUnitIntoOpenLane(unitStart))
+        {
+            return true;
+        }
+
+        if (TryMoveUnitNextToDestroyablePlayerUnit(unitStart))
+        {
+            return true;
+        }
+
+        if (unitStart.unit.DEFENSE >= 5 &&
+            TryMoveHighDefenseUnitToBlockOpenLane(unitStart))
+        {
+            return true;
+        }
+
+        return false;
     }
 
     private List<UnitStartPosition> GetOpponentUnitsFrontToBack()
@@ -304,6 +389,206 @@ public class Opponent : MonoBehaviour
             ") to (" + unitStart.x + ", " + destinationY + ")",
             this);
         return true;
+    }
+
+    private bool TryMoveUnitIntoOpenLane(UnitStartPosition unitStart)
+    {
+        Tile[,] battlefield = BattlefieldManager.battleField;
+        Tile source = battlefield[unitStart.x, unitStart.y];
+        if (source == null)
+        {
+            return false;
+        }
+
+        Tile bestDestination = null;
+        int bestY = int.MaxValue;
+        for (int laneX = 1; laneX < battlefield.GetLength(0); laneX++)
+        {
+            if (!IsOpenLane(laneX))
+            {
+                continue;
+            }
+
+            for (int laneY = 1; laneY < battlefield.GetLength(1); laneY++)
+            {
+                Tile destination = battlefield[laneX, laneY];
+                if (destination == null ||
+                    Math.Abs(source.x - destination.x) + Math.Abs(source.y - destination.y) != 1 ||
+                    !destination.canHoldUnit(unitStart.unit))
+                {
+                    continue;
+                }
+
+                if (laneY < bestY)
+                {
+                    bestY = laneY;
+                    bestDestination = destination;
+                }
+            }
+        }
+
+        return bestDestination != null &&
+            manager.TryMoveUnitTo(
+                unitStart.unit,
+                unitStart.x,
+                unitStart.y,
+                bestDestination.x,
+                bestDestination.y,
+                false);
+    }
+
+    private bool TryMoveUnitNextToDestroyablePlayerUnit(UnitStartPosition unitStart)
+    {
+        Tile[,] battlefield = BattlefieldManager.battleField;
+        Tile source = battlefield[unitStart.x, unitStart.y];
+        if (source == null)
+        {
+            return false;
+        }
+
+        Tile[] destinations = GetOrthogonalDestinations(unitStart.x, unitStart.y);
+        for (int i = 0; i < destinations.Length; i++)
+        {
+            Tile destination = destinations[i];
+            if (destination == null || !destination.canHoldUnit(unitStart.unit))
+            {
+                continue;
+            }
+
+            if (!HasDestroyablePlayerUnitNextTo(unitStart.unit, destination))
+            {
+                continue;
+            }
+
+            if (manager.TryMoveUnitTo(
+                    unitStart.unit,
+                    unitStart.x,
+                    unitStart.y,
+                    destination.x,
+                    destination.y,
+                    false))
+            {
+                Debug.Log(
+                    "Opponent: Moving " + unitStart.unit.name +
+                    " next to a player unit it can destroy.",
+                    this);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool TryMoveHighDefenseUnitToBlockOpenLane(UnitStartPosition unitStart)
+    {
+        Tile[,] battlefield = BattlefieldManager.battleField;
+        Tile source = battlefield[unitStart.x, unitStart.y];
+        if (source == null)
+        {
+            return false;
+        }
+
+        Tile[] destinations = GetOrthogonalDestinations(unitStart.x, unitStart.y);
+        for (int i = 0; i < destinations.Length; i++)
+        {
+            Tile destination = destinations[i];
+            if (destination == null ||
+                !destination.canHoldUnit(unitStart.unit) ||
+                !IsOpenLane(destination.x))
+            {
+                continue;
+            }
+
+            if (manager.TryMoveUnitTo(
+                    unitStart.unit,
+                    unitStart.x,
+                    unitStart.y,
+                    destination.x,
+                    destination.y,
+                    false))
+            {
+                Debug.Log(
+                    "Opponent: Moving high-defense " + unitStart.unit.name +
+                    " to block an open lane.",
+                    this);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private Tile[] GetOrthogonalDestinations(int x, int y)
+    {
+        Tile[,] battlefield = BattlefieldManager.battleField;
+        List<Tile> destinations = new List<Tile>();
+        int[] dx = { 0, 0, -1, 1 };
+        int[] dy = { -1, 1, 0, 0 };
+
+        for (int i = 0; i < dx.Length; i++)
+        {
+            int destinationX = x + dx[i];
+            int destinationY = y + dy[i];
+            if (destinationX >= 1 && destinationX < battlefield.GetLength(0) &&
+                destinationY >= 1 && destinationY < battlefield.GetLength(1))
+            {
+                Tile destination = battlefield[destinationX, destinationY];
+                if (destination != null)
+                {
+                    destinations.Add(destination);
+                }
+            }
+        }
+
+        return destinations.ToArray();
+    }
+
+    private bool IsOpenLane(int x)
+    {
+        Tile[,] battlefield = BattlefieldManager.battleField;
+        for (int y = 1; y < battlefield.GetLength(1); y++)
+        {
+            Tile tile = battlefield[x, y];
+            if (tile == null)
+            {
+                continue;
+            }
+
+            if (tile.unitHere != null || tile.unitFlyingHere != null)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private bool HasDestroyablePlayerUnitNextTo(Unit attacker, Tile destination)
+    {
+        Tile[,] battlefield = BattlefieldManager.battleField;
+        for (int x = 1; x < battlefield.GetLength(0); x++)
+        {
+            for (int y = 1; y < battlefield.GetLength(1); y++)
+            {
+                Tile targetTile = battlefield[x, y];
+                if (targetTile == null || !manager.checkifNext(destination, targetTile))
+                {
+                    continue;
+                }
+
+                Unit target = targetTile.unitHere != null && targetTile.playerControlsGroundUnit
+                    ? targetTile.unitHere
+                    : targetTile.unitFlyingHere != null && targetTile.playerControlsFlyingUnit
+                        ? targetTile.unitFlyingHere
+                        : null;
+                if (target != null && attacker.ATTACK >= target.DEFENSE)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private bool TryPlaceTerrain(bool overlaysOnly)
@@ -384,16 +669,54 @@ public class Opponent : MonoBehaviour
             }
 
             List<Tile> candidateTiles = new List<Tile>();
-            for (int x = 1; x < battlefield.GetLength(0); x++)
+            if (IsSecondOpponent() && unit.DEFENSE >= 5)
             {
-                for (int y = 1; y < battlefield.GetLength(1); y++)
+                int opponentHomeRow = battlefield.GetLength(1) - 1;
+                for (int x = 1; x < battlefield.GetLength(0); x++)
                 {
-                    Tile tile = battlefield[x, y];
+                    Tile tile = battlefield[x, opponentHomeRow];
                     if (tile != null &&
                         !tile.playerControlsTerrain &&
                         tile.canHoldUnit(unit))
                     {
                         candidateTiles.Add(tile);
+                    }
+                }
+
+                if (candidateTiles.Count == 0)
+                {
+                    for (int y = battlefield.GetLength(1) - 2; y >= 1; y--)
+                    {
+                        for (int x = 1; x < battlefield.GetLength(0); x++)
+                        {
+                            Tile tile = battlefield[x, y];
+                            if (tile != null &&
+                                !tile.playerControlsTerrain &&
+                                tile.canHoldUnit(unit))
+                            {
+                                candidateTiles.Add(tile);
+                            }
+                        }
+                        if (candidateTiles.Count > 0)
+                        {
+                            break;
+                        }
+                    }
+                }
+            }
+            else
+            {
+                for (int x = 1; x < battlefield.GetLength(0); x++)
+                {
+                    for (int y = 1; y < battlefield.GetLength(1); y++)
+                    {
+                        Tile tile = battlefield[x, y];
+                        if (tile != null &&
+                            !tile.playerControlsTerrain &&
+                            tile.canHoldUnit(unit))
+                        {
+                            candidateTiles.Add(tile);
+                        }
                     }
                 }
             }
@@ -553,7 +876,7 @@ public class Opponent : MonoBehaviour
                 }
 
                 if (target != null &&
-                    attacker.ATTACK > target.DEFENSE &&
+                    attacker.ATTACK >= target.DEFENSE &&
                     manager.MarkUnitAttackedThisTurn(attackerTile, attacker))
                 {
                     return manager.TryRemoveUnitFromTile(targetTile, target);
