@@ -140,6 +140,7 @@ public class BattlefieldManager : MonoBehaviour
 
     public TextMeshProUGUI AetherDisplay; 
     public TextMeshProUGUI turnDisplay;
+    public GameObject playerObject; //needed so the player can be disabled
     //make an array of buttons to assign so this is easy
     public Button passTurnButton;
     public Button passPhaseButton;
@@ -196,6 +197,7 @@ public class BattlefieldManager : MonoBehaviour
         ResetBattlefield();
         gameObject.SetActive(true);
         activeOpponentNumber = i;
+        playerObject.SetActive(false);
         if (opponent != null)
         {
             opponent.ResetBattleState();
@@ -318,6 +320,7 @@ public class BattlefieldManager : MonoBehaviour
     public void playerWon(int opponentNumber)
     {
         gameObject.SetActive(false);
+        playerObject.SetActive(true);
         currentPhase = gamePhase.OUT_OF_GAME;
 
         MP_Manager mpManager = MP_Manager.GetInstance();

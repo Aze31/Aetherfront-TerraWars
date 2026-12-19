@@ -37,7 +37,7 @@ public class MP_Manager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    public bool HasDefeatedOpponent(int opponentNumber)
+    public bool PlayerDefeatedOpponent(int opponentNumber)
     {
         if (opponentNumber < 1 || opponentNumber > 2)
         {

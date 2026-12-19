@@ -11,6 +11,7 @@ public class TilePrefab : MonoBehaviour
 
     public GameObject sprite;
     public GameObject tileSquare;
+    public bool isMultiplayer = false;
     private BattlefieldManager manager;
     private bool isMouseOver;
     private SpriteRenderer groundUnitSpriteRenderer;

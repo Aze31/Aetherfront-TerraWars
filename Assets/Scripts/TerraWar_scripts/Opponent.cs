@@ -79,7 +79,6 @@ public class Opponent : MonoBehaviour
             lib.getUnitByName("Flame Warrior"),
             lib.getUnitByName("Flame Warrior"),
             lib.getUnitByName("Flame Warrior"),
-            lib.getUnitByName("")
 
         });
     }
